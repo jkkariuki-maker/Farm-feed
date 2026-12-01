@@ -1,5 +1,3 @@
--- Add farm location and individual production context to livestock groups.
--- Safe to apply to projects that already ran 202609230001_initial_schema.sql.
 
 alter table public.livestock_groups
     add column if not exists breed text not null default '',

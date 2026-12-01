@@ -1,5 +1,3 @@
--- Daily feeding amounts are explicit as-fed kg per animal, never inferred from batch / program days.
--- Apply after 202611200004_feeding_events_manual_mark_as_fed.sql. Do not run until reviewed.
 
 alter table public.formulations
     add column if not exists mix_per_cow_kg numeric(10,3),
@@ -22,13 +20,11 @@ begin
     end if;
 end $$;
 
--- Legacy rows did not record kg per animal. Pause rather than guess a feeding amount.
 update public.formulations
 set program_status = 'PAUSED',
     pause_reason = 'Daily amount per animal is missing. Enter it in the feeding sheet before resuming.'
 where program_status = 'ACTIVE' and mix_per_cow_kg is null;
 
--- A mismatch above normal storage rounding cannot be represented as a valid feeding sheet.
 update public.formulations f
 set program_status = case when f.program_status = 'ACTIVE' then 'PAUSED' else f.program_status end,
     pause_reason = 'Saved recipe totals ' || coalesce(x.recipe_kg, 0)::text || ' kg, but batch says ' || f.batch_kg::text || ' kg. Recreate this plan; amounts were not guessed.'
@@ -115,8 +111,6 @@ begin
     if not found then raise exception 'The selected animal group changed. Refresh the feeding sheet and try again.'; end if;
 end; $$;
 
--- Preserve the existing event transaction/idempotency path, but calculate recipe shares per
--- current animal count and explicit kg/head/day. Program days only set plan duration.
 create or replace function public.deduct_due_daily_feed_programs()
 returns void language plpgsql security invoker set search_path = public as $$
 declare

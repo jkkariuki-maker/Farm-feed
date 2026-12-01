@@ -1,5 +1,3 @@
--- Feature 3: manual feeding events share a group/date/session guard with the
--- existing 15-minute scheduled deduction RPC. Do not run until reviewed.
 
 create table if not exists public.feeding_events (
     id uuid primary key default gen_random_uuid(),
@@ -20,8 +18,6 @@ create unique index if not exists feeding_events_group_session_uidx
 create index if not exists feeding_events_farm_date_idx
     on public.feeding_events(farm_id, feed_date desc);
 
--- Keep request keys after Undo physically removes an event, so a retry of the
--- original request can never deduct stock a second time.
 create table if not exists public.feeding_event_requests (
     farm_id uuid not null references public.farms(id) on delete cascade,
     idempotency_key text not null,
@@ -62,8 +58,6 @@ create policy "Farm owners manage feeding event requests" on public.feeding_even
         where f.id = feeding_event_requests.farm_id and f.owner_id = (select auth.uid())
     ));
 
--- Preserve already-applied scheduled feedings so the first version of this
--- guard cannot allow a manual duplicate for a date/session already deducted.
 insert into public.feeding_events(
     farm_id, livestock_group_id, feed_date, session, idempotency_key,
     source, formulation_id, quantities
@@ -339,8 +333,6 @@ begin
 end;
 $$;
 
--- Reuse the same transaction and unique group/date/session key from the
--- existing 15-minute WorkManager RPC. It still deducts each program's daily share.
 create or replace function public.deduct_due_daily_feed_programs()
 returns void
 language plpgsql
@@ -422,8 +414,6 @@ begin
                 exit;
             end if;
 
-            -- APPLIED deducts now; ALREADY_RECORDED means a manual or another
-            -- scheduled event already covered this exact group/date/session.
             insert into public.daily_feed_deductions(farm_id, formulation_id, feed_date)
             values (v_farm_id, v_program.id, v_feed_date)
             on conflict (formulation_id, feed_date) do nothing;

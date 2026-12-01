@@ -1,5 +1,3 @@
--- Pantry purchase packs, unit-aware liquids and shared Kenyan starter feed list.
--- Run once in Supabase SQL Editor after the existing Farmfeed migrations.
 
 alter table public.ingredients
     add column if not exists unit_of_measure text not null default 'KG',
@@ -14,7 +12,6 @@ set price_per_unit = price_per_kg,
     package_quantity = 1
 where price_per_unit = 0 and price_per_kg > 0;
 
--- Existing molasses entries were previously treated as dry kg-priced ingredients.
 update public.ingredients
 set unit_of_measure = 'LITRE',
     density_kg_per_litre = 1.40,

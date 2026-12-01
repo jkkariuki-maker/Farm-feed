@@ -1,5 +1,3 @@
--- Feature 2: optional upper bounds and calcium target range for nutrition review.
--- Apply this migration in Supabase before running the updated Android app.
 alter table public.nutrient_targets
     add column if not exists protein_max_pct numeric(7,3),
     add column if not exists energy_max_mcal_kg numeric(8,3),

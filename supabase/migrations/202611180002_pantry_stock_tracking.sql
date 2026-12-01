@@ -1,4 +1,3 @@
--- Store the current pantry balance for each feed in its own unit (kg or litres).
 alter table public.ingredients
     add column if not exists stock_amount numeric(14,3) not null default 0;
 

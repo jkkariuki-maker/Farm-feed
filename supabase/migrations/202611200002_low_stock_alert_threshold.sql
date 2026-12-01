@@ -1,5 +1,3 @@
--- Stores each farm's low-stock warning threshold in days.
--- Apply manually in Supabase SQL Editor; this file is not run by the app.
 
 alter table public.farms
     add column if not exists low_stock_threshold_days integer not null default 3;

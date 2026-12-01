@@ -1,5 +1,3 @@
--- Save feed mixes as daily programs and deduct their daily share on schedule.
--- Apply after 202611180003_save_plan_and_deduct_pantry.sql.
 
 alter table public.formulations
     add column if not exists program_days integer not null default 1,

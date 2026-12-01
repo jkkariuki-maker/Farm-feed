@@ -1,7 +1,4 @@
--- Remove feed-cost storage, add feed audience tags, and dated dairy production records.
--- Apply after 202611110001_pantry_units_and_kenya_feed_catalog.sql.
 
--- This app no longer records or displays prices or feed costs.
 alter table public.ingredients
     drop column if exists price_per_kg,
     drop column if exists price_per_unit,
@@ -39,7 +36,6 @@ set feed_audiences = case
     else array['GENERAL']::text[]
 end;
 
--- Tag existing farm pantry copies of the common category-specific feeds too.
 update public.ingredients
 set feed_audiences = case
     when lower(trim(name)) in ('dairy meal','high-protein dairy meal','ordinary dairy meal') then array['DAIRY_COWS']::text[]
@@ -48,7 +44,6 @@ set feed_audiences = case
     else array['GENERAL']::text[]
 end;
 
--- Species-specific poultry and pig feeds are not part of the requested cattle feed library.
 update public.feed_catalog set enabled = false
 where id in ('catalog-chick-mash','catalog-growers-mash','catalog-layers-mash','catalog-broiler-starter','catalog-broiler-finisher','catalog-pig-starter','catalog-pig-grower','catalog-pig-finisher');
 

@@ -1,5 +1,3 @@
--- Farmfeed initial schema. Apply in Supabase SQL Editor or with Supabase CLI.
--- All farm-owned records are isolated by Row Level Security (RLS).
 
 create extension if not exists pgcrypto;
 
@@ -109,7 +107,6 @@ alter table public.ingredients enable row level security;
 alter table public.nutrient_targets enable row level security;
 alter table public.formulations enable row level security;
 alter table public.formulation_lines enable row level security;
--- Authenticated app sessions need table privileges; RLS policies still restrict rows.
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on
     public.profiles,
@@ -165,7 +162,6 @@ create policy "Farm owners manage formulation lines" on public.formulation_lines
         where x.id = formulation_id and f.owner_id = (select auth.uid())
     ));
 
--- Create a profile row when a new Supabase Auth user registers.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql

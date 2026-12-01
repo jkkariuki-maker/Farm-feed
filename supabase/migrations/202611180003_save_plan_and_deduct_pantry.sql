@@ -1,4 +1,3 @@
--- Save the formulation and deduct its feed quantities in one database transaction.
 create or replace function public.save_feed_plan_and_deduct_stock(
     p_id uuid,
     p_farm_id uuid,
